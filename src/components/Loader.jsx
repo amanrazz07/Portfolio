@@ -1,53 +1,34 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 
-export default function Loader() {
-  return (
-    <motion.div
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-dark-900"
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col items-center gap-8"
-      >
-        {/* Logo */}
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
-          className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black text-white"
-          style={{
-            background: 'linear-gradient(135deg, #6366f1, #a855f7)',
-            boxShadow: '0 0 40px rgba(99, 102, 241, 0.4)',
-          }}
-        >
-          A
-        </motion.div>
-
-        {/* Name */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-text-secondary text-sm font-medium tracking-[0.3em] uppercase"
-        >
-          Aman Kumar
-        </motion.p>
-
-        {/* Loading bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-        >
-          <div className="loader-bar">
-            <div className="loader-bar-inner" />
-          </div>
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  )
+export default function Loader({ ready, finish }) {
+  const progress = useRef(null)
+  const scene = useRef(ready)
+  useEffect(() => { scene.current = ready }, [ready])
+  useEffect(() => {
+    let frame, timeout
+    const start = performance.now()
+    function update(now) {
+      const elapsed = now - start
+      const percent = Math.floor(Math.min(100, elapsed / 8, scene.current || elapsed > 2050 ? 100 : 94 * (1 - Math.exp(-elapsed / 380)) + elapsed / 320))
+      progress.current.textContent = String(percent).padStart(3, '0')
+      progress.current.parentElement.style.setProperty('--progress', percent + '%')
+      if (percent < 100) frame = requestAnimationFrame(update)
+      else {
+        progress.current.parentElement.classList.add('exit')
+        timeout = setTimeout(() => finish(true), 430)
+      }
+    }
+    frame = requestAnimationFrame(update)
+    function skip() { finish(true) }
+    window.addEventListener('keydown', skip)
+    return () => {
+      window.removeEventListener('keydown', skip)
+      cancelAnimationFrame(frame)
+      clearTimeout(timeout)
+    }
+  }, [finish])
+  return <div className="loader" aria-hidden="true" onClick={() => finish(true)}>
+    <img width="96" height="58" src="/favicon.svg" alt="" />
+    <i /><span ref={progress}>000</span>
+  </div>
 }
