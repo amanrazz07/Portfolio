@@ -11,7 +11,7 @@ export default defineConfig({
     launchOptions: {args:['--enable-unsafe-swiftshader']},
   },
   webServer: process.env.PORTFOLIO_URL ? undefined : {
-    command: 'npm run dev -- --hostname 127.0.0.1 --port 3124',
+    command: 'npm run preview -- --host 127.0.0.1 --port 3124 --quiet',
     url: baseURL, reuseExistingServer:true, timeout:120000,
   }
 })

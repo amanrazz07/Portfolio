@@ -1,59 +1,114 @@
+// Portfolio copy and project stacks from the original site (f7374e5).
 export const email = 'arazz5349@gmail.com'
 export const github = 'https://github.com/amanrazz07'
+export const linkedin = 'https://www.linkedin.com/in/aman-kumar-btech/'
+export const instagram = 'https://www.instagram.com/aman_razz07/'
 
 export const sections = [
-  ['hero', 'Home'], ['about', 'About'], ['skills', 'Skills'],
-  ['projects', 'Projects'], ['experience', 'Journey'],
+  ['hero', 'Home'], ['about', 'About'], ['projects', 'Projects'],
+  ['experience', 'Experience'], ['contact', 'Contact'],
+]
+
+export const roles = ['Frontend Developer', 'UI/UX Enthusiast', 'Problem Solver', 'Web Designer']
+
+export const stats = [
+  { value: '500+', label: 'Problems Solved' },
+  { value: '10+', label: 'Projects Built' },
+  { value: '2027', label: 'Graduating' },
+]
+
+export const features = [
+  { title: 'UI Development', desc: 'Pixel-perfect, responsive interfaces with modern HTML & CSS.' },
+  { title: 'Interactive Web', desc: 'Dynamic, engaging web experiences powered by vanilla JavaScript.' },
+  { title: 'Responsive Design', desc: 'Mobile-first layouts that look great on every screen size.' },
+  { title: 'Problem Solving', desc: '500+ DSA problems solved across multiple competitive platforms.' },
 ]
 
 export const projects = [
   {
-    name: 'FloraScan', field: 'Computer vision', image: '/florascan.webp',
-    summary: 'Upload a leaf photo to identify signs of disease and see how to care for the plant.',
-    detail: 'I compared MobileNetV2, ResNet50 and a custom CNN across 38 PlantVillage classes. The app shows the five most likely matches with confidence scores, so you can see where the models are uncertain.',
-    stack: ['TensorFlow', 'FastAPI', 'React'],
-    repo: 'Plant-Disease-Detection', live: 'https://plant-disease-detection-eosin.vercel.app/',
+    title: 'SmartCart', image: '/smartcart.webp',
+    subtitle: 'Quick Commerce Aggregator',
+    description:
+      'A production-grade quick-commerce aggregator that compares real-time product pricing across Blinkit, Zepto & Instamart — with pin-code-specific availability, a universal multi-platform cart, and Google-style auto-suggest search.',
+    highlights: ['Real-time Scraping', 'Geo-fenced Pricing', 'Multi-platform Cart', 'Auto-suggest Search'],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB', 'Express.js'],
+    status: 'In Development',
+    role: 'Full Stack',
   },
   {
-    name: 'SmartCart', field: 'Commerce · In development', image: '/smartcart.webp',
-    summary: 'Compare grocery prices and delivery times across quick-commerce platforms in one search.',
-    detail: 'SmartCart ranks offers by price, discount, delivery speed and reliability. The prototype uses simulated listings and PIN codes to model local availability. Price history and alerts help shoppers decide when to buy.',
-    stack: ['React', 'Node.js', 'MongoDB'],
-  },
-  {
-    name: 'Secure Auth', field: 'Backend engineering', image: '/auth.webp',
-    summary: 'A Java authentication system that handles sign-up, login and user sessions.',
-    detail: 'I built the account flow with Java servlets and JDBC. Passwords are stored as salted BCrypt hashes. Parameterized database queries and temporary lockouts after repeated failed sign-ins protect the login flow.',
-    stack: ['Java', 'MySQL', 'BCrypt'], repo: 'Secure-Auth-System',
-  },
-  {
-    name: 'PrepPeak', field: 'Education', image: '/preppeak.webp',
-    summary: 'A 24-week study planner with daily challenges and a practice bank for the SBI PO exam.',
-    detail: 'PrepPeak keeps notes, bookmarks and test scores in the browser. Students can review missed questions by topic and download a standalone copy to keep studying offline.',
-    stack: ['JavaScript', 'HTML', 'Node.js'], repo: 'PrepPeak', live: 'https://preppeak-seven.vercel.app/',
+    title: 'Secure Auth System', image: '/auth.webp',
+    subtitle: 'Enterprise Login Architecture',
+    description:
+      'A production-ready Java web authentication system with BCrypt password hashing, SQL-injection-proof queries, MySQL persistence, and a premium glassmorphic UI — following enterprise-grade security practices.',
+    highlights: ['BCrypt Hashing', 'SQL Injection Safe', 'Session Management', 'Glassmorphic UI'],
+    tech: ['Java', 'MySQL', 'HTML', 'CSS', 'Servlets'],
+    github: 'https://github.com/amanrazz07/Secure-Auth-System',
+    status: 'Completed',
+    role: 'Backend',
   },
 ]
-
-export const moreWork = [
-  ['Phishing URL detection', 'Ai_ML_Trained_Phishing_URL_Detection'],
-  ['Chess game', 'Chess-Game'], ['Habit tracker', 'Habit-Tracker'],
-  ['Timetable app', 'timetable-app'], ['To-do list', 'To-Do-List'],
+export const otherProjects = [
+  {
+    title: 'AI Phishing Detection',
+    subtitle: 'ML Security System',
+    description: 'An ML-trained system that classifies URLs as safe or phishing in real-time using feature extraction and a trained model pipeline.',
+    tech: ['JavaScript', 'Python', 'ML'],
+    github: 'https://github.com/amanrazz07/Ai_ML_Trained_Phishing_URL_Detection',
+  },
+  {
+    title: 'Chess Game',
+    subtitle: 'Interactive Board Game',
+    description: 'A complete chess engine with full move validation, check/checkmate detection, castling, en passant, and an elegant board UI.',
+    tech: ['JavaScript', 'HTML', 'CSS'],
+    github: 'https://github.com/amanrazz07/Chess-Game',
+  },
+  {
+    title: 'To-Do List',
+    subtitle: 'Task Manager',
+    description: 'A full-stack task management app with CRUD operations, persistent storage, and a clean responsive interface.',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    github: 'https://github.com/amanrazz07/To-Do-List',
+  },
+  {
+    title: 'Timetable App',
+    subtitle: 'Schedule Organizer',
+    description: 'A web-based schedule organizer for managing class timetables with drag-drop interface and local persistence.',
+    tech: ['HTML', 'JavaScript', 'CSS'],
+    github: 'https://github.com/amanrazz07/timetable-app',
+  },
 ]
 
 export const timeline = [
-  ['2023 – 2027', 'B.Tech in Computer Science Engineering', 'Galgotias University · Greater Noida',
-    'Studying algorithms, databases and computer networks. I’m also a member of the university’s Cybersecurity Club.'],
-  ['Apr – Jun 2024', 'Android Development Intern', 'EduSkills · Virtual internship',
-    'Explored Android application development through a program supported by Google for Developers.'],
-  ['Jul – Sep 2025', 'Networking & Cloud Intern', 'EduSkills · AICTE virtual internship',
-    'Studied how computer networks connect applications and how cloud services support them.'],
-  ['2025 – 2026', 'Hackathon participant', 'Smart India Hackathon · GDG Hackathon',
-    'Took part in Smart India Hackathon in 2025 and the GDG Hackathon in 2026.'],
-]
+  {
+    title: 'B.Tech in Computer Science',
+    org: 'Galgotias University, Greater Noida',
+    period: '2023 — 2027',
+    description: 'Pursuing B.Tech CSE with focus on DSA, Web Development, and Frontend Engineering.',
+  },
+  {
+    title: 'LeetCode — Problem Solving',
+    org: 'Competitive Programming',
+    period: 'Ongoing',
+    description: 'Solved 400+ problems covering Arrays, Strings, Trees, Graphs, Dynamic Programming, and more.',
+    stats: [
+      { value: '400+', label: 'Solved' },
+      { value: '1550+', label: 'Rating' },
+    ],
+  },
+  {
+    title: 'CodeChef — 1★ Coder',
+    org: 'Competitive Programming',
+    period: 'Ongoing',
+    description: 'Active competitive programmer with 10+ contests participated and multiple badges earned.',
+    stat: { value: '1300', label: 'Rating' },
+  },
 
-export const credentials = [
-  ['LeetCode', '400+ problems solved', 'Arrays, trees, graphs and dynamic programming', 'https://leetcode.com/amanrazz07/'],
-  ['CodeChef', 'Diamond streak', '100 consecutive days of practice'],
-  ['CodeChef', 'Gold problem solver', '500+ problems solved'],
-  ['CodeChef', 'Bronze contest contender', '5+ contests completed'],
+  {
+    title: 'Badges & Certifications',
+    org: 'CodeChef',
+    period: '2024 — 2026',
+    description: 'Daily Streak Diamond Badge (100 days), Problem Solver Gold Badge (500+ problems), Contest Contender Bronze Badge (5+ contests).',
+    badges: ['Diamond Streak', 'Gold Solver', 'Bronze Contender'],
+  },
+
 ]

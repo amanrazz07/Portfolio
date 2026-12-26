@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei/core/ContactShadows.js'
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { outline } from './portrait'
 import * as glsl from './shaders'
 
 function makeLogo() {
@@ -111,7 +113,7 @@ function Debris() {
   </group>
 }
 
-function Emblem({control, still, area, pointer, scroll}) {
+function Emblem({control, still, pointer, scroll}) {
   const logo = useMemo(makeLogo, [])
   const monogram = useRef(null)
   const assembly = useRef(null)
@@ -145,82 +147,186 @@ function Emblem({control, still, area, pointer, scroll}) {
       <Orbit radius={2.98} tilt={1.1} roll={.56} speed={.105} offset={1.56} strength={.62}/>
       <Debris/>
     </group>
-    <ContactShadows position={[0,-1.98,0]} opacity={.65} width={6} height={4} blur={2.8}
+    <ContactShadows position={[0,-1.98,0]} opacity={.65} scale={[6,4]} blur={2.8}
       resolution={128} far={4} frames={1} color="#010319"/>
   </>
 }
 
-function Nucleus({mode}) {
-  const core = useRef(null)
-  const uniforms = useMemo(() => ({time:{value:0}, mode:{value:0}}), [])
-  useFrame(({clock},dt) => {
+
+// The image itself is a regular <img>. This depth stencil allows real meshes
+// to travel both behind and in front of the portrait, without loading it twice.
+function Silhouette() {
+  const mask = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fill(new Path2D(outline))
+    return new T.CanvasTexture(canvas)
+  }, [])
+  useEffect(() => () => mask.dispose(),[mask])
+  return <mesh renderOrder={-1}>
+    <planeGeometry args={[6,6]}/>
+    <meshBasicMaterial colorWrite={false} map={mask} alphaTest={.5}/>
+  </mesh>
+}
+
+function Portal() {
+  const ribbon = useRef()
+  const uniforms = useMemo(() => ({time:{value:0}}),[])
+  const geometry = useMemo(() => {
+    const ring = new T.RingGeometry(1.48,3.6,320,4)
+    const uv = ring.attributes.uv
+    for(let i=0;i<uv.count;i++) uv.setXY(i,(i%321)/320,Math.floor(i/321)/4)
+    return ring
+  },[])
+  useFrame(({clock}) => {
     const t = clock.elapsedTime
     uniforms.time.value = t
-    uniforms.mode.value = T.MathUtils.damp(uniforms.mode.value, mode, 5, dt)
-    core.current.rotation.set(t*.14,t*.21+mode*.4,.2)
+    ribbon.current.rotation.set(.1+.07*Math.sin(t*.5),-.18+.07*Math.cos(t*.35),.1)
+  })
+  return <group position={[0,.05,-1.6]}>
+    <mesh ref={ribbon} geometry={geometry}>
+      <shaderMaterial vertexShader={glsl.haloVertex} fragmentShader={glsl.haloFragment}
+        uniforms={uniforms} transparent depthWrite={false} blending={T.AdditiveBlending} />
+    </mesh>
+    <Orbit radius={3.05} tilt={.34} roll={.62} speed={.28} offset={.6} strength={1.4}/>
+    <Orbit radius={2.91} tilt={.58} roll={.44} speed={-.21} offset={2.6} strength={.88}/>
+  </group>
+}
+
+function iconTexture(symbol) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  ctx.translate(128,128)
+  ctx.strokeStyle = ctx.fillStyle = '#fff'
+  ctx.lineCap = ctx.lineJoin = 'round'
+  if (symbol === 'react') {
+    ctx.lineWidth = 10
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath()
+      ctx.ellipse(0,0,117,45,Math.PI*i/3,0,Math.PI*2)
+      ctx.stroke()
+    }
+    ctx.beginPath()
+    ctx.arc(0,0,21,0,Math.PI*2)
+    ctx.fill()
+  } else if (symbol === 'code') {
+    ctx.lineWidth = 17
+    ctx.stroke(new Path2D('M-65 -45 L-111 0 L-65 45 M26 -78 L-26 78 M65 -45 L111 0 L65 45'))
+  } else {
+    ctx.font = 'bold 159px Arial, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('JS',0,58)
+  }
+  const texture = new T.CanvasTexture(canvas)
+  texture.anisotropy = 4
+  return texture
+}
+
+function Tile({symbol, position, size, tint, tilt, phase}) {
+  const tile = useRef()
+  const geometry = useMemo(() => new RoundedBoxGeometry(1,1,.4,6,.19),[])
+  const texture = useMemo(() => iconTexture(symbol),[symbol])
+  const uniforms = useMemo(() => ({time:{value:0},tint:{value:tint}}),[tint])
+  useEffect(() => () => texture.dispose(),[texture])
+  useFrame(({clock}) => {
+    const t = clock.elapsedTime
+    uniforms.time.value = t
+    tile.current.position.y = position[1]+.075*Math.sin(t*1.1+phase)
+    tile.current.rotation.set(.25*Math.sin(t*.62+phase), .42*Math.cos(t*.55+phase), tilt+.09*Math.sin(t*.55+phase))
+  })
+  return <group ref={tile} position={position} scale={size}>
+    <mesh geometry={geometry}>
+      <shaderMaterial uniforms={uniforms} vertexShader={glsl.tileVertex} fragmentShader={glsl.tileFragment}/>
+    </mesh>
+    <mesh position={[0,0,.205]}>
+      <planeGeometry args={[.76,.76]}/>
+      <meshBasicMaterial map={texture} alphaTest={.08} transparent color={symbol==='react'?'#74e5ff':symbol==='js'?'#ffe468':'#e4d8ff'} toneMapped={false}/>
+    </mesh>
+  </group>
+}
+
+function PortraitWorld({control, pointer, still, scroll}) {
+  const rig = useRef()
+  const tiles = useRef()
+  const angular = useRef({x:0,v:0})
+  useFrame((_,delta) => {
+    const s = angular.current
+    const target = control.current.turns * Math.PI*2 + control.current.drag
+    for(let remaining=Math.min(delta,.08);remaining>0;remaining-=.008){
+      const h = Math.min(remaining,.008)
+      s.v += (48*(target-s.x)-13*s.v)*h
+      s.x += s.v*h
+    }
+    const dx = still ? 0 : pointer.x
+    const dy = still ? 0 : pointer.y
+    rig.current.rotation.y = T.MathUtils.damp(rig.current.rotation.y,dx*.15,5,delta)
+    rig.current.rotation.x = T.MathUtils.damp(rig.current.rotation.x,-dy*.13,5,delta)
+    tiles.current.rotation.z = s.x-.38*scroll.current
+    rig.current.position.z = scroll.current*.85
   })
   return <>
-    <mesh ref={core}>
-      <icosahedronGeometry args={[1,22]} />
-      <shaderMaterial wireframe uniforms={uniforms} vertexShader={glsl.coreVertex}
-        fragmentShader={glsl.coreFragment} transparent />
-    </mesh>
-    <Orbit radius={1.87} tilt={1.1} roll={-.3} speed={.42} offset={2} />
-    <Orbit radius={1.64} tilt={1.35} roll={.95} speed={-.35} offset={0} />
-    <Orbit radius={2.22} tilt={1.26} roll={.38} speed={.16} offset={1.6} />
+    <Silhouette />
+    <Stars pointer={pointer} />
+    <group ref={rig}>
+      <Portal />
+      <group ref={tiles}>
+        <Tile symbol="react" position={[-1.93,.97,.63]} size={.74} tilt={.21} tint={[.14,.52,1]} phase={1}/>
+        <Tile symbol="code" position={[1.98,1.31,.48]} size={.64} tilt={-.23} tint={[.58,.29,1]} phase={4}/>
+        <Tile symbol="js" position={[2.06,-.96,.85]} size={.61} tilt={-.13} tint={[.34,.33,1]} phase={2}/>
+      </group>
+    </group>
   </>
 }
 
-function World({ area, still, onReady, mode, ...props }) {
+function World({area, still, portrait, onReady, control}) {
   const {camera, size, invalidate, gl} = useThree()
   const pointer = useMemo(() => new T.Vector2(0,0), [])
   const scroll = useRef(0)
   const ready = useRef(false)
-  const skills = mode !== undefined
   useLayoutEffect(() => {
     const host = area.current
-    const { width, height } = size
-    const target = skills ? host : host.querySelector('.rotate')
-    // The hit area is translated back by 50% in CSS, so left/top are its centre.
-    const x = skills ? width/2 : target.offsetLeft
-    const y = skills ? height/2 : target.offsetTop
-    // Offset the frustum so the mark stays centred over the landscape's light.
-    const span = skills ? Math.min(width,height)*.79 : target.offsetWidth
-    camera.fov = 360/Math.PI * Math.atan(2*height / (span*10))
-    camera.setViewOffset(width,height,width*.5-x,height*.5-y,width,height)
+    const listener = portrait ? document.getElementById('hero') : host
+    camera.fov = 360/Math.PI * Math.atan((portrait ? 3.6 : 3.9)/10)
     camera.position.set(0,0,10)
     camera.updateProjectionMatrix()
     function observe(e) {
-      const rect = host.getBoundingClientRect()
-      pointer.set((e.clientX-rect.left)/width*2-1,1-(e.clientY-rect.top)/height*2)
+      const rect = listener.getBoundingClientRect()
+      pointer.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2)
     }
     function update() {
-      const rect = host.getBoundingClientRect()
-      scroll.current = still ? 0 : skills ? (innerHeight-rect.top)/(innerHeight+height)-.5 : Math.max(0,-rect.top / height)
+      const rect = listener.getBoundingClientRect()
+      scroll.current = still ? 0 : portrait ? Math.max(0,-rect.top/rect.height) : (innerHeight-rect.top)/(innerHeight+rect.height)-.5
     }
-    function restore() { invalidate(); ready.current = false }
+    function restore() { ready.current = false; invalidate() }
     update()
-    host.addEventListener('pointermove', observe)
-    window.addEventListener('scroll', update, { passive:true })
+    if (!still) {
+      listener.addEventListener('pointermove',observe)
+      window.addEventListener('scroll',update,{passive:true})
+    }
     gl.domElement.addEventListener('webglcontextrestored',restore)
     return () => {
-      host.removeEventListener('pointermove', observe)
+      listener.removeEventListener('pointermove',observe)
       window.removeEventListener('scroll',update)
       gl.domElement.removeEventListener('webglcontextrestored',restore)
     }
-  }, [size, camera, area, skills, still, pointer, gl, invalidate])
+  },[size,camera,area,portrait,still,pointer,gl,invalidate])
   useFrame((_,dt) => {
     if (!ready.current) {
       ready.current = true
       onReady(true)
     }
+    if (portrait) return
     const s = scroll.current
-    camera.position.z = 10 - s*(skills ? 2.8 : 2)
-    camera.position.x = T.MathUtils.damp(camera.position.x,still ? 0 : pointer.x*.23+s,4,dt)
-    camera.position.y = T.MathUtils.damp(camera.position.y,still ? 0 : pointer.y*.15-s*.6,4,dt)
+    camera.position.z = 10-s*2.8
+    camera.position.x = T.MathUtils.damp(camera.position.x,still ? 0 : pointer.x*.35+s,4,dt)
+    camera.position.y = T.MathUtils.damp(camera.position.y,still ? 0 : pointer.y*.16-s*.6,4,dt)
     camera.lookAt(0,0,0)
   })
-  return skills ? <Nucleus mode={mode}/> : <Emblem {...props} still={still} pointer={pointer} scroll={scroll} />
+  const Object3D = portrait ? PortraitWorld : Emblem
+  return <Object3D control={control} still={still} pointer={pointer} scroll={scroll} />
 }
 
 export default function Scene3D(props) {

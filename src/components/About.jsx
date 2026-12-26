@@ -1,22 +1,58 @@
-import Image from 'next/image'
-import { FiArrowUpRight } from 'react-icons/fi'
-import { github } from '../data'
-import { Magnetic } from './Motion'
+import { useRef, useState } from 'react'
+import { useInView } from 'framer-motion'
+import { FiLayers, FiZap, FiMonitor, FiCode } from 'react-icons/fi'
+import { features, stats } from '../data'
+import { useStill } from './Portfolio'
+import Stage from './Stage'
+import { tools } from './TechStack'
+
+const icons = [FiLayers,FiZap,FiMonitor,FiCode]
+
+function SkillOrbit() {
+  const area = useRef(null)
+  const inView = useInView(area,{once:true,margin:'180px'})
+  const control = useRef({drag:0,turns:0})
+  const [ready,setReady] = useState(false)
+  const [selected,setSelected] = useState(null)
+  const still = useStill()
+  return <div ref={area} className="skills-world">
+    {inView && <Stage area={area} still={still} control={control} onReady={setReady} />}
+    {!ready && <img className="fallback-mark" src="/favicon.svg" alt="" width="140" height="84" />}
+    {!still && ready && <button className="rotate" aria-label="Rotate the 3D AK monogram"
+      onClick={() => control.current.turns++} />}
+    <div className="tools-orbit">
+      {tools.map(([name,Icon,color],i) => {
+        const angle = i*Math.PI/4 - Math.PI/2
+        return <button style={{ left:50+42*Math.cos(angle)+'%', top:50+42*Math.sin(angle)+'%', '--tool':color }}
+          key={name} aria-label={name} aria-pressed={selected===name}
+          onClick={() => { setSelected(selected===name ? null : name); control.current.turns++ }}>
+          <Icon aria-hidden="true"/>
+        </button>
+      })}
+    </div>
+    <span className="tool-caption" role="status">{selected}</span>
+  </div>
+}
 
 export default function About() {
-  return <section id="about" className="wrap chapter about" data-reveal>
-    <div className="portrait">
-      <Image src="/profile.jpg" alt="Aman Kumar" fill sizes="(max-width: 700px) 85vw, 34vw" />
+  return <section id="about" className="chapter wrap">
+    <div className="about-grid">
+      <div data-reveal>
+        <div className="eyebrow" data-rise>About</div>
+        <h2 data-rise>Who I Am<span>.</span></h2>
+        <p data-rise>I'm <strong>Aman Kumar</strong>, a CS student at <strong>Galgotias University</strong> (2027) — focused on frontend development, responsive design, and interactive web experiences.</p>
+        <p data-rise>I build with HTML, CSS, JavaScript &amp; React, and actively solve 500+ DSA problems across LeetCode, CodeChef &amp; GFG.</p>
+        <dl className="facts">
+          {stats.map(({value,label}) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </div>
+      <SkillOrbit />
     </div>
-    <div>
-      <div className="eyebrow" data-rise>01 / About me</div>
-      <h2 data-rise>Hi, I’m Aman<span>.</span></h2>
-      <p data-rise>I’m studying Computer Science Engineering at <strong>Galgotias University</strong> in Greater Noida, India. I graduate in 2027.</p>
-      <p data-rise>I started out building interfaces in JavaScript. These days I’m interested in what happens behind them, from ranking grocery deals to teaching a model to recognize a sick plant.</p>
-      <p data-rise>I’ve solved <strong>500+ coding problems</strong> across LeetCode, CodeChef and GeeksforGeeks. I keep my solutions organized by pattern so I can revisit the tricky ones.</p>
-      <Magnetic className="text-link" href={github + '/Structured-DSA-Practice'} target="_blank" rel="noreferrer">
-        My problem-solving journal <FiArrowUpRight />
-      </Magnetic>
-    </div>
+    <ul className="features" data-reveal>
+      {features.map(({title,desc},i) => {
+        const Icon = icons[i]
+        return <li key={title} data-rise><Icon aria-hidden="true"/><h3>{title}</h3><p>{desc}</p></li>
+      })}
+    </ul>
   </section>
 }

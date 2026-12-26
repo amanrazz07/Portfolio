@@ -111,28 +111,70 @@ export const starFragment = /* glsl */ `
     gl_FragColor=vec4(.55,.68,1.,light*(1.-smoothstep(.0,.5,r)));
   }
 `
-export const coreVertex = /* glsl */ `
-  uniform float time, mode;
-  varying float vWave;
-  varying vec3 vPos;
+
+// A narrow bundle of emissive glass filaments, with a softer outer envelope.
+export const haloVertex = /* glsl */ `
+  varying vec2 vUv;
+  uniform float time;
   void main() {
-    vec3 p=position;
-    float f=3.+mode;
-    float wave=sin(f*p.x+time)*cos(f*p.y-time*.7)*sin(f*p.z+time*.3);
-    float shape=pow(pow(abs(p.x),f)+pow(abs(p.y),f)+pow(abs(p.z),f),1./f);
-    vPos=p*(1.+wave*.14+.47*(1.-shape));
-    vWave=wave;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(vPos,1.);
+    vUv = uv;
+    float a = uv.x * 6.283185;
+    vec3 p = position;
+    float curve = .045*sin(3.*a+time*.32) + .038*sin(6.*a-time*.45);
+    p.xy += normalize(p.xy)*curve;
+    p.z += .21*sin(2.*a-time*.47);
+    gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.);
   }
 `
-export const coreFragment = /* glsl */ `
-  varying float vWave;
-  varying vec3 vPos;
-  uniform float time,mode;
+export const haloFragment = /* glsl */ `
+  varying vec2 vUv;
+  uniform float time;
+  void main() {
+    float a = vUv.x * 6.283185;
+    float y = vUv.y - .5;
+    float p = a - time*.27;
+    float w = .028 + .036*(1.+sin(4.*a+time*.52));
+    float v = y/w;
+    float light = .54 + .46*pow(abs(sin(p*1.5)),4.);
+    vec3 blue = mix(vec3(.075,.24,1.),vec3(.43,.08,1.),.48+.48*cos(a*2.+.89));
+    vec3 body = blue * (exp(-abs(y)*10.)*.82 + .32*exp(-abs(y)*5.));
+    float strand = pow(max(0.,cos(26.*v+sin(a*6.)*3.+time)),5.);
+    body += (blue + vec3(.35,.75,1.))*(.28+.53*strand)*exp(-v*v*.87);
+    body += vec3(.57,.86,1.)*exp(-abs(y)*180.);
+    float hot = pow(abs(cos(p+.65)),16.);
+    body += hot * vec3(.4,.75,1.)*exp(-abs(y)*18.);
+    body += blue * .68 * exp(-abs(y-.13-.04*cos(3.*a+time*.61))*260.);
+    float alpha = exp(-abs(y)*8.) * (1.-smoothstep(.35,.5,abs(y)));
+    gl_FragColor = vec4(body*light / max(alpha,.02),alpha);
+  }
+`
+export const tileVertex = /* glsl */ `
+  varying vec3 norm, local;
   void main(){
-    float v=.5+.5*sin(26.*vPos.y+vWave*5.+time);
-    vec3 blue=vec3(.15,.32,.99);
-    vec3 c=mix(blue,vec3(.66,.21,1.),.5+.5*sin(mode+vPos.x*2.));
-    gl_FragColor=vec4(c+vec3(.6)*v*v, .58+.36*v);
+    local = position;
+    norm = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+  }
+`
+export const tileFragment = /* glsl */ `
+  varying vec3 norm, local;
+  uniform vec3 tint;
+  uniform float time;
+  void main() {
+    vec3 n=normalize(norm);
+    vec3 dir=reflect(vec3(0.,0.,-1.),n);
+    float angle=dir.y+.3*dir.x;
+    float face = smoothstep(.12,.20,local.z);
+    float d = length(max(abs(local.xy)-.31,0.))-.19;
+    float edge=exp(-abs(d+.038)*53.);
+    float sweep = pow(max(0.,sin(3.*angle+time*.51+local.y*2.4+local.x)),6.);
+    vec3 blue = tint * (.16+.16*local.y+.08*local.x);
+    vec3 panel = blue + vec3(.026,.039,.082) + tint * .17*sweep;
+    vec3 side = tint * (.48+.28*angle+.15*sweep) + vec3(.035,.03,.09);
+    vec3 col = mix(side,panel,face);
+    col += (tint+.42) * edge*(.3+.45*sweep);
+    col += .35*vec3(.67,.82,1.) * pow(abs(angle)*.94,14.);
+    col += tint*.22*pow(1.-abs(n.z),2.);
+    gl_FragColor=vec4(col, .98);
   }
 `

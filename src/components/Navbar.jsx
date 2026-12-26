@@ -12,7 +12,7 @@ export default function Navbar() {
     const targets = [...document.querySelectorAll('main > section')]
     function detect() {
       const here = targets.filter(node => node.getBoundingClientRect().top < innerHeight * .42).at(-1)
-      setActive(here?.id === 'achievements' ? 'experience' : here?.id || 'hero')
+      setActive(here?.id || 'hero')
       setScrolled(window.scrollY > 30)
     }
     detect()
@@ -40,7 +40,7 @@ export default function Navbar() {
           <Scramble>{label}</Scramble>
         </a>)}
       </nav>
-      <Magnetic className="pill talk" href="#contact" onClick={() => setOpen(false)}>Let’s talk <FiArrowUpRight /></Magnetic>
+      <Magnetic className="pill talk" href="#contact" onClick={() => setOpen(false)}>Hire Me <FiArrowUpRight /></Magnetic>
     </div>
   </header>
 }

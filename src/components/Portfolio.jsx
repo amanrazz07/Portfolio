@@ -40,8 +40,8 @@ export default function Portfolio() {
           <Navbar />
           <main id="content">
             <Hero onReady={setSceneReady} ready={sceneReady} />
-            <About />
             <TechStack />
+            <About />
             <Projects />
             <Experience />
             <Contact />

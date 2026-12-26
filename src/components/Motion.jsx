@@ -22,7 +22,7 @@ export function useChoreography(still) {
         const hero = gsap.timeline({ scrollTrigger: {
           trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
         } })
-        hero.to('.landscape', { yPercent: 20, scale: 1.08, ease: 'none' }, 0)
+        hero.to('.portrait-scene', { yPercent: 14, scale: 1.05, ease: 'none' }, 0)
           .to('.intro', { yPercent: -24, opacity: 0, ease: 'power1.in' }, 0)
         gsap.utils.toArray('[data-reveal]').forEach(section => {
           gsap.from(section.querySelectorAll('[data-rise]'), {
@@ -31,8 +31,6 @@ export function useChoreography(still) {
             scrollTrigger: { trigger: section, start: 'top 90%', once: true },
           })
         })
-        gsap.fromTo('.portrait img', { yPercent: -5 }, { yPercent: 5, ease: 'none',
-          scrollTrigger: { trigger: '.portrait', start: 'top bottom', end: 'bottom top', scrub: true } })
         gsap.from('.thread', { scaleY: 0, ease: 'none', transformOrigin: 'top',
           scrollTrigger: { trigger: '.timeline', start: 'top 65%', end: 'bottom 65%', scrub: true } })
         gsap.fromTo('.signature', { yPercent: 40 }, { yPercent: 0, ease: 'none',

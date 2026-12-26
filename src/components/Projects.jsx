@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiGithub, FiX, FiPlus } from 'react-icons/fi'
-import { projects, moreWork, github } from '../data'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiGithub, FiX, FiShield, FiCheckSquare, FiCalendar, FiCheck } from 'react-icons/fi'
+import { FaChessKnight } from 'react-icons/fa'
+import { projects, otherProjects, github } from '../data'
 import { useStill } from './Portfolio'
 import { Magnetic } from './Motion'
 
@@ -21,7 +22,7 @@ function Cover({ project, index, open }) {
       ripple.current?.beginElement?.()
     }
   }
-  return <article className="project" aria-label={project.name}>
+  return <article className="project" aria-label={project.title}>
     <button onClick={() => open(project)} onPointerMove={tilt}
       onPointerLeave={() => { rx.set(0); ry.set(0); inside.current=false }}
       className="project-link w-full text-left" aria-haspopup="dialog">
@@ -38,12 +39,14 @@ function Cover({ project, index, open }) {
           style={{'--liquid':'url(#water'+index+')'}} />
         <span className="round"><FiArrowUpRight /></span>
       </motion.div>
-      <span className="project-label">{'0'+(index+1)} / {project.field}</span>
-      <span className="project-name">{project.name}</span>
-      <span className="summary">{project.summary}</span>
+      <span className="project-label">{'0'+(index+1)} / {project.role} <i /> {project.status}</span>
+      <span className="project-name">{project.title}</span>
+      <span className="summary">{project.subtitle}</span>
+      <span className="tags">{project.tech.map(name => <span key={name}>{name}</span>)}</span>
     </button>
   </article>
 }
+
 
 function ProjectInfo({ project, dialog }) {
   return <dialog ref={dialog} aria-labelledby="detail-title" data-lenis-prevent
@@ -52,71 +55,74 @@ function ProjectInfo({ project, dialog }) {
       <button className="round close" aria-label="Close project" onClick={() => dialog.current.close()}><FiX /></button>
       <img src={project.image} alt="" width="832" height="466" />
       <div className="details">
-        <div className="eyebrow">{project.field}</div>
-        <h3 id="detail-title">{project.name}</h3>
-        <p>{project.summary} {project.detail}</p>
-        <div className="stack">{project.stack.join('  /  ')}</div>
-        <div className="flex items-center flex-wrap gap-6">
-          {project.live && <a className="pill primary" href={project.live} target="_blank" rel="noreferrer">Live site <FiArrowUpRight /></a>}
-          {project.repo ? <a className="text-link" target="_blank" rel="noreferrer" href={github+'/'+project.repo}><FiGithub /> Source code</a>
-            : <a className="text-link" href="#contact" onClick={() => dialog.current.close()}>Ask about SmartCart <FiArrowUpRight /></a>}
-        </div>
+        <div className="eyebrow">{project.role} / {project.status}</div>
+        <h3 id="detail-title">{project.title}</h3>
+        <h4>{project.subtitle}</h4>
+        <p>{project.description}</p>
+        <ul>{project.highlights.map(item => <li key={item}><FiCheck />{item}</li>)}</ul>
+        <div className="tags">{project.tech.map(name => <span key={name}>{name}</span>)}</div>
+        {project.github && <a className="text-link" target="_blank" rel="noreferrer" href={project.github}><FiGithub /> Source Code <FiArrowUpRight /></a>}
       </div>
     </div>}
   </dialog>
 }
+
+const icons = [FiShield, FaChessKnight, FiCheckSquare, FiCalendar]
 
 export default function Projects() {
   const gallery = useRef(null)
   const dialog = useRef(null)
   const still = useStill()
   const [current,setCurrent] = useState(0)
-  const [end,setEnd] = useState(false)
   const [project,setProject] = useState(null)
   function open(p) {
     setProject(p)
     dialog.current.showModal()
   }
-  function step(by) {
-    const rail = gallery.current
-    const distance = rail.children[1].offsetLeft-rail.children[0].offsetLeft
-    rail.scrollBy({left:distance*by,behavior:still ? 'instant' : 'smooth'})
-  }
-  function measure() {
-    const rail = gallery.current
-    const distance = rail.children[1].offsetLeft-rail.children[0].offsetLeft
-    setCurrent(Math.round(rail.scrollLeft/distance))
-    setEnd(rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-2)
+  function step(to, focus=false) {
+    const item = gallery.current.children[to]
+    if (!item) return
+    if (focus) item.querySelector('button').focus({preventScroll:true})
+    gallery.current.scrollTo({left:item.offsetLeft-gallery.current.children[0].offsetLeft, behavior:still ? 'instant' : 'smooth'})
   }
   return <section id="projects" className="chapter" aria-label="Projects">
-    <div className="wrap flex items-end justify-between" data-reveal>
-      <div>
-        <div className="eyebrow" data-rise>03 / Projects</div>
-        <h2 data-rise>Selected work<span>.</span></h2>
-      </div>
-      <div className="arrows flex gap-3">
-        <Magnetic as="button" className="round" disabled={!current} aria-label="Previous project" onClick={() => step(-1)}><FiArrowLeft /></Magnetic>
-        <Magnetic as="button" className="round" disabled={end} aria-label="Next project" onClick={() => step(1)}><FiArrowRight /></Magnetic>
-      </div>
-    </div>
-    <div className="gallery" ref={gallery} onScroll={measure}
-      onKeyDown={e => {
-        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-        if (!dir) return
-        e.preventDefault()
-        const item = e.target.closest('article')
-        const next = dir > 0 ? item?.nextElementSibling : item?.previousElementSibling
-        next?.querySelector('button').focus({preventScroll:true})
-        next?.scrollIntoView({inline:'center',block:'nearest',behavior:still?'instant':'smooth'})
-      }}>
-      {projects.map((p,i) => <Cover key={p.name} project={p} index={i} open={open} />)}
-    </div>
     <div className="wrap">
-      <details className="archive">
-        <summary className="flex justify-between items-center">More projects <FiPlus /></summary>
-        {moreWork.map(([name,url]) => <a key={url} className="flex justify-between items-center" href={github+'/'+url} target="_blank" rel="noreferrer">{name} <FiArrowUpRight/></a>)}
-        <a className="flex justify-between items-center" href={github+'?tab=repositories'} target="_blank" rel="noreferrer">All GitHub repositories <FiGithub /></a>
-      </details>
+      <div className="heading-row" data-reveal>
+        <div>
+          <div className="eyebrow" data-rise>Projects</div>
+          <h2 data-rise>What I've Built<span>.</span></h2>
+        </div>
+        <div className="arrows gap-2">
+          <button className="round" disabled={current === 0} aria-label="Previous project" onClick={() => step(0)}><FiArrowLeft /></button>
+          <button className="round" disabled={current === 1} aria-label="Next project" onClick={() => step(1)}><FiArrowRight /></button>
+        </div>
+      </div>
+      <div className="gallery" ref={gallery}
+        onScroll={e => setCurrent(e.currentTarget.scrollLeft > e.currentTarget.clientWidth/2 ? 1 : 0)}
+        onKeyDown={e => {
+          const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+          if (!dir) return
+          e.preventDefault()
+          step([...gallery.current.children].indexOf(e.target.closest('article'))+dir,true)
+        }}>
+        {projects.map((p,i) => <Cover key={p.title} project={p} index={i} open={open} />)}
+      </div>
+      <div className="archive" data-reveal>
+        <h3 data-rise>More Projects</h3>
+        {otherProjects.map((p,i) => {
+          const Icon = icons[i]
+          return <a data-rise key={p.title} href={p.github} target="_blank" rel="noreferrer">
+            <Icon aria-hidden="true" />
+            <div><h4>{p.title}</h4><span>{p.subtitle}</span></div>
+            <p>{p.description}</p>
+            <div className="tools-used">{p.tech.join(' · ')}</div>
+            <FiArrowUpRight aria-label="View Code" />
+          </a>
+        })}
+      </div>
+      <Magnetic className="text-link" href={github+'?tab=repositories'} target="_blank" rel="noreferrer">
+        <FiGithub/> View all on GitHub <FiArrowUpRight/>
+      </Magnetic>
     </div>
     <ProjectInfo project={project} dialog={dialog} />
   </section>

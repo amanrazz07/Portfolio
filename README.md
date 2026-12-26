@@ -14,14 +14,14 @@ The static site at [amankumar.online](https://amankumar.online/) uses the `main`
 
 ## Browser tests
 
-Run `npm test`. Playwright uses installed Chrome on Windows and bundled Chromium elsewhere. Use `npx playwright install chromium` if needed. A local test server starts on port 3124 by default. Set `PORTFOLIO_URL` to target an already running local build. Contact submissions are intercepted in the tests.
+Run `npm run build` and then `npm test`. Playwright uses installed Chrome on Windows and bundled Chromium elsewhere. Use `npx playwright install chromium` if needed. A local test server starts on port 3124 by default. Set `PORTFOLIO_URL` to target an already running local build. Contact submissions are intercepted in the tests.
 
 ## Content
 
 - Edit [src/data.js](src/data.js) for portfolio entries, destinations, credentials and dates. Edit [Hero.jsx](src/components/Hero.jsx) for social links.
 - [Contact.jsx](src/components/Contact.jsx) uses the existing public Web3Forms access key. Set `NEXT_PUBLIC_WEB3FORMS_KEY` before building to override it. Never use a secret in a public environment variable.
-- The [artwork notes](docs/artwork.md) cover the generated environment and project images. The portrait is the original `public/profile.jpg`.
+- The [artwork notes](docs/artwork.md) cover the project artwork. The portrait uses the original `public/profile.jpg`. If the photo changes, update the shared crop and depth outline in `src/components/portrait.js` to match it.
 
 ## Interaction
 
-Drag or click the model to turn it. Choose a skills category to change the 3D core and orbiting tools. Use swipe, horizontal trackpad gestures, arrow keys on a project, or the gallery controls to explore work. Press Escape to dismiss a project. Ambient audio only starts on request. The footer motion setting and the operating system’s reduced-motion preference control animation. Offscreen scenes pause and the renderer can lower pixel density on slower hardware.
+Drag or tap the icons around the portrait to spin them. Select a tool in About to highlight it and rotate the metallic AK model. Click a featured project to open the original description, technology stack and highlights. Use swipe or the gallery controls on mobile. Press Escape to close the details. The footer motion setting and the operating system’s reduced-motion preference control animation. Offscreen scenes pause and the renderer can lower pixel density on slower hardware.
