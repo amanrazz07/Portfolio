@@ -2,9 +2,9 @@
 
 The built-in imagegen tool created the following artwork. The portfolio serves local WebP files with transparency preserved. React Three Fiber draws the AK monogram and its particle effects at runtime.
 
-## public/developer.webp
+## public/developer.webp and public/profile.jpg
 
-The first supplied design screenshot was the style reference. The avatar was generated without using a personal photograph.
+The first supplied design screenshot was the style reference. The avatar was generated without using a personal photograph. The square JPEG serves the same illustration at the former photo URL so previously shared links display the avatar.
 
 Make one isolated, beautifully polished 3D Memoji-style developer avatar for a personal website. Transparent background. Use the attached reference ONLY for the proportions and style of the little cartoon guy at his laptop. Recreate that composition with a friendly young adult Indian male character with warm medium tan skin, thick perfectly sculpted swept-up wavy black hair, full dark eyebrows and big expressive warm brown eyes looking directly at the viewer. No glasses. Very cute, premium emoji quality, soft realistic studio lighting, gentle violet rim light. Straight-on front view of his large head peeking above an open silver laptop. Only the top of his nose visible, laptop lid hides mouth and entire lower face. The laptop has a smooth subtly metallic silver lid with rounded corners, with a small white embossed code symbol </> in the center. Very slight slivers of black shirt at the bottom sides. No arms, no hands, no keyboard, no desk. No other objects, no text, no name, no arrows, no scenery or background lighting or glow. Compose as one tight centered sticker with the whole laptop base and the top of his hair visible, very little margin, about 4:5 proportions.
 

@@ -1,4 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+test('the previous photo address serves the illustrated avatar', async ({request}) => {
+  const image = await request.get('/profile.jpg')
+  expect(image.ok()).toBeTruthy()
+  expect((await image.body()).equals(await readFile('public/profile.jpg'))).toBe(true)
+})
 
 const link = (page, name) => page.getByRole('link',{name,exact:true})
 const button = (page, name) => page.getByRole('button',{name,exact:true})
