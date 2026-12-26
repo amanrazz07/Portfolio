@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
+import { FiMenu, FiX } from 'react-icons/fi'
 import { sections } from '../data'
-import { Magnetic, Scramble } from './Motion'
+import { Scramble } from './Motion'
 
 export default function Navbar() {
   const [active, setActive] = useState('hero')
@@ -11,7 +11,7 @@ export default function Navbar() {
   useEffect(() => {
     const targets = [...document.querySelectorAll('main > section')]
     function detect() {
-      const here = targets.filter(node => node.getBoundingClientRect().top < innerHeight * .42).at(-1)
+      const here = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2 ? targets.at(-1) : targets.filter(node => node.getBoundingClientRect().top < innerHeight * .42).at(-1)
       setActive(here?.id || 'hero')
       setScrolled(window.scrollY > 30)
     }
@@ -40,7 +40,6 @@ export default function Navbar() {
           <Scramble>{label}</Scramble>
         </a>)}
       </nav>
-      <Magnetic className="pill talk" href="#contact" onClick={() => setOpen(false)}>Hire Me <FiArrowUpRight /></Magnetic>
     </div>
   </header>
 }

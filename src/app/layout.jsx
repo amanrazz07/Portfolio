@@ -1,5 +1,7 @@
-import '@fontsource-variable/manrope'
-import '@fontsource-variable/space-grotesk'
+import '@fontsource/preahvihear/latin-400.css'
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 
@@ -12,10 +14,10 @@ export const metadata = {
   authors: [{ name: 'Aman Kumar' }],
   icons: { icon: '/favicon.svg' },
   keywords: 'Aman Kumar, Frontend Developer, HTML, CSS, JavaScript, React, Web Development, UI/UX, Portfolio',
-  openGraph: { title, description: 'Crafting beautiful and interactive web experiences', type: 'website', images: ['/profile.jpg'] },
+  openGraph: { title, description: 'Crafting beautiful and interactive web experiences', type: 'website', images: ['/developer.webp'] },
 }
 
-export const viewport = { themeColor: '#030409' }
+export const viewport = { themeColor: '#11071f' }
 
 export default function Layout({ children }) {
   return <html lang="en"><body>{children}</body></html>

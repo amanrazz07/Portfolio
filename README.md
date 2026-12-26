@@ -1,6 +1,6 @@
 # Aman Kumar’s portfolio
 
-A Next.js App Router site with a server-rendered page, dynamically loaded React Three Fiber scenes, and locally hosted fonts and artwork.
+A Next.js App Router site with a server-rendered page, a dynamically loaded React Three Fiber monogram, and locally hosted Preahvihear and Poppins fonts.
 
 ## Local development
 
@@ -18,10 +18,10 @@ Run `npm run build` and then `npm test`. Playwright uses installed Chrome on Win
 
 ## Content
 
-- Edit [src/data.js](src/data.js) for portfolio entries, destinations, credentials and dates. Edit [Hero.jsx](src/components/Hero.jsx) for social links.
+- Edit [src/data.js](src/data.js) for portfolio entries, destinations, credentials and dates. Edit [TechStack.jsx](src/components/TechStack.jsx) for tool names and icons.
 - [Contact.jsx](src/components/Contact.jsx) uses the existing public Web3Forms access key. Set `NEXT_PUBLIC_WEB3FORMS_KEY` before building to override it. Never use a secret in a public environment variable.
-- The [artwork notes](docs/artwork.md) cover the project artwork. The portrait uses the original `public/profile.jpg`. If the photo changes, update the shared crop and depth outline in `src/components/portrait.js` to match it.
+- The [artwork notes](docs/artwork.md) document the illustrations, prompts and project covers. The laptop avatar is also used in the social preview.
 
 ## Interaction
 
-Drag or tap the icons around the portrait to spin them. Select a tool in About to highlight it and rotate the metallic AK model. Click a featured project to open the original description, technology stack and highlights. Use swipe or the gallery controls on mobile. Press Escape to close the details. The footer motion setting and the operating system’s reduced-motion preference control animation. Offscreen scenes pause and the renderer can lower pixel density on slower hardware.
+Select the avatar to go to About. Open Learn more on each experience card for the original details, scores and badges. Select a tool in Skills to highlight its connection and spin the AK monogram. Open a featured project to see its stack and highlights. Use the arrow keys within the project gallery, or swipe between projects on a phone. Contact Me opens the message form. Escape closes either dialog. The footer motion setting and the operating system’s reduced-motion preference control animation. The WebGL scene pauses offscreen and lowers pixel density on slower hardware.

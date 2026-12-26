@@ -1,6 +1,18 @@
 # Portfolio artwork
 
-These original backplates and covers were made with the built-in imagegen tool and encoded as WebP. The AK emblem, orbital trails, stars, lighting and skills geometry are drawn separately at runtime.
+The built-in imagegen tool created the following artwork. The portfolio serves local WebP files with transparency preserved. React Three Fiber draws the AK monogram and its particle effects at runtime.
+
+## public/developer.webp
+
+The first supplied design screenshot was the style reference. The avatar was generated without using a personal photograph.
+
+Make one isolated, beautifully polished 3D Memoji-style developer avatar for a personal website. Transparent background. Use the attached reference ONLY for the proportions and style of the little cartoon guy at his laptop. Recreate that composition with a friendly young adult Indian male character with warm medium tan skin, thick perfectly sculpted swept-up wavy black hair, full dark eyebrows and big expressive warm brown eyes looking directly at the viewer. No glasses. Very cute, premium emoji quality, soft realistic studio lighting, gentle violet rim light. Straight-on front view of his large head peeking above an open silver laptop. Only the top of his nose visible, laptop lid hides mouth and entire lower face. The laptop has a smooth subtly metallic silver lid with rounded corners, with a small white embossed code symbol </> in the center. Very slight slivers of black shirt at the bottom sides. No arms, no hands, no keyboard, no desk. No other objects, no text, no name, no arrows, no scenery or background lighting or glow. Compose as one tight centered sticker with the whole laptop base and the top of his hair visible, very little margin, about 4:5 proportions.
+
+## public/cap.webp, public/bulb.webp, public/coffee.webp and public/award.webp
+
+The third supplied screenshot was the style reference. Each quadrant of the atlas is served as a separate WebP file.
+
+One square texture atlas with four isolated, high-quality soft glossy 3D icons for developer portfolio cards. Reference the style of the little 3D illustrations at the left edges of the purple cards in the screenshot. True transparent background. EXACT 2 by 2 grid. No typography, borders, backgrounds, shadows, pedestals, or cards. Each object must be fully visible, independently centered in its quarter with at least 12 percent clear padding. Top left: a violet graduation cap with dark indigo base, golden tassel hanging down. Top right: a luminous peach and pink glass light bulb tilted with purple metal screw base. Bottom left: a deep violet glossy 3D coffee cup with saucer and two stylized silver swooshes of steam. Bottom right: a purple bookmark ribbon award medal with a raised silver five-point star. All 4 icons floating at jaunty angles with lovely studio lighting, rich purple and indigo tones, glossy speculars catching highlights, like high-end stylized 3D emoji. Keep every object wholly in its own quadrant, remove everything else including all text.
 
 ## public/horizon.webp
 

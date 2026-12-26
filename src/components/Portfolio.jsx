@@ -19,7 +19,7 @@ export const useStill = () => useContext(MotionPreference)
 export default function Portfolio() {
   const [still, setStill] = useState(true)
   const [loaded, setLoaded] = useState(false)
-  const [sceneReady, setSceneReady] = useState(false)
+  const [avatarReady, setAvatarReady] = useState(false)
   useEffect(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)')
     function sync() {
@@ -36,14 +36,14 @@ export default function Portfolio() {
       <MotionConfig reducedMotion={still ? 'always' : 'user'}>
         <div className={still && loaded ? 'still' : ''} data-loaded={loaded}>
           <a className="skip" href="#content">Skip to content</a>
-          {!loaded && <Loader ready={sceneReady} finish={setLoaded} />}
+          {!loaded && <Loader ready={avatarReady} finish={setLoaded} />}
           <Navbar />
           <main id="content">
-            <Hero onReady={setSceneReady} ready={sceneReady} />
-            <TechStack />
+            <Hero onReady={setAvatarReady} />
             <About />
-            <Projects />
             <Experience />
+            <TechStack />
+            <Projects />
             <Contact />
           </main>
           <Footer still={still} toggle={() => setStill(s => !s)} />

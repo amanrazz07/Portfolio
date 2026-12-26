@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiGithub, FiX, FiShield, FiCheckSquare, FiCalendar, FiCheck } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiMousePointer, FiArrowUpRight, FiGithub, FiX, FiShield, FiCheckSquare, FiCalendar, FiCheck } from 'react-icons/fi'
 import { FaChessKnight } from 'react-icons/fa'
 import { projects, otherProjects, github } from '../data'
 import { useStill } from './Portfolio'
@@ -22,10 +22,24 @@ function Cover({ project, index, open }) {
       ripple.current?.beginElement?.()
     }
   }
-  return <article className="project" aria-label={project.title}>
+  return <article className="project" aria-label={project.title} data-reveal>
+    <div className="project-copy" data-rise>
+      <p className="eyebrow">Featured Project</p>
+      <h3 className="project-name">{project.title}</h3>
+      <p className="summary">{project.description}</p>
+      <div className="tags">{project.tech.map(name => <span key={name}>{name}</span>)}</div>
+      <div className="project-actions">
+        <Magnetic as="button" onClick={() => open(project)} aria-haspopup="dialog">
+          <FiMousePointer /> View details
+        </Magnetic>
+        {project.github && <Magnetic href={project.github} target="_blank" rel="noreferrer" aria-label={'View ' + project.title + ' on GitHub'}>
+          <FiGithub />
+        </Magnetic>}
+      </div>
+    </div>
     <button onClick={() => open(project)} onPointerMove={tilt}
       onPointerLeave={() => { rx.set(0); ry.set(0); inside.current=false }}
-      className="project-link w-full text-left" aria-haspopup="dialog">
+      className="project-link" aria-label={project.title + " project details"} aria-haspopup="dialog">
       <motion.div className="cover" style={{rotateX:rx, rotateY:ry}}>
         <svg aria-hidden="true" width="0" height="0" className="absolute">
           <filter id={'water'+index} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
@@ -37,12 +51,7 @@ function Cover({ project, index, open }) {
         </svg>
         <img src={project.image} alt="" loading="lazy" decoding="async" width="832" height="466"
           style={{'--liquid':'url(#water'+index+')'}} />
-        <span className="round"><FiArrowUpRight /></span>
       </motion.div>
-      <span className="project-label">{'0'+(index+1)} / {project.role} <i /> {project.status}</span>
-      <span className="project-name">{project.title}</span>
-      <span className="summary">{project.subtitle}</span>
-      <span className="tags">{project.tech.map(name => <span key={name}>{name}</span>)}</span>
     </button>
   </article>
 }
@@ -70,40 +79,44 @@ function ProjectInfo({ project, dialog }) {
 const icons = [FiShield, FaChessKnight, FiCheckSquare, FiCalendar]
 
 export default function Projects() {
-  const gallery = useRef(null)
   const dialog = useRef(null)
+  const gallery = useRef(null)
+  const [current, setCurrent] = useState(0)
   const still = useStill()
-  const [current,setCurrent] = useState(0)
+  function show(index, focus = false) {
+    const item = gallery.current.children[index]
+    if (!item) return
+    if (focus) item.querySelector('.project-link').focus({preventScroll:true})
+    if (gallery.current.scrollWidth > gallery.current.clientWidth) {
+      gallery.current.scrollTo({left:item.offsetLeft, behavior:still ? 'instant' : 'smooth'})
+    } else if (focus) {
+      item.scrollIntoView({block:'center',behavior:still ? 'instant' : 'smooth'})
+    }
+  }
   const [project,setProject] = useState(null)
   function open(p) {
     setProject(p)
     dialog.current.showModal()
   }
-  function step(to, focus=false) {
-    const item = gallery.current.children[to]
-    if (!item) return
-    if (focus) item.querySelector('button').focus({preventScroll:true})
-    gallery.current.scrollTo({left:item.offsetLeft-gallery.current.children[0].offsetLeft, behavior:still ? 'instant' : 'smooth'})
-  }
   return <section id="projects" className="chapter" aria-label="Projects">
     <div className="wrap">
-      <div className="heading-row" data-reveal>
+      <h2 className="sr-only">What I've Built</h2>
+      <div className="gallery-controls">
+        Projects
         <div>
-          <div className="eyebrow" data-rise>Projects</div>
-          <h2 data-rise>What I've Built<span>.</span></h2>
-        </div>
-        <div className="arrows gap-2">
-          <button className="round" disabled={current === 0} aria-label="Previous project" onClick={() => step(0)}><FiArrowLeft /></button>
-          <button className="round" disabled={current === 1} aria-label="Next project" onClick={() => step(1)}><FiArrowRight /></button>
+          <button className="round" aria-label="Previous project" disabled={current===0}
+            onClick={() => show(current-1)}><FiArrowLeft /></button>
+          <button className="round" aria-label="Next project" disabled={current===projects.length-1}
+            onClick={() => show(current+1)}><FiArrowRight /></button>
         </div>
       </div>
       <div className="gallery" ref={gallery}
-        onScroll={e => setCurrent(e.currentTarget.scrollLeft > e.currentTarget.clientWidth/2 ? 1 : 0)}
+        onScroll={e => setCurrent(Math.round(e.currentTarget.scrollLeft/e.currentTarget.clientWidth))}
         onKeyDown={e => {
-          const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-          if (!dir) return
+          const direction = e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0
+          if (!direction) return
           e.preventDefault()
-          step([...gallery.current.children].indexOf(e.target.closest('article'))+dir,true)
+          show([...gallery.current.children].indexOf(e.target.closest('article'))+direction,true)
         }}>
         {projects.map((p,i) => <Cover key={p.title} project={p} index={i} open={open} />)}
       </div>

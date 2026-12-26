@@ -22,21 +22,32 @@ export function useChoreography(still) {
         const hero = gsap.timeline({ scrollTrigger: {
           trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
         } })
-        hero.to('.portrait-scene', { yPercent: 14, scale: 1.05, ease: 'none' }, 0)
-          .to('.intro', { yPercent: -24, opacity: 0, ease: 'power1.in' }, 0)
+        hero.to('.character', { yPercent: 14, scale: 1.05, ease: 'none' }, 0)
+          .to('.intro, .hello', { yPercent: -24, opacity: 0, ease: 'power1.in' }, 0)
         gsap.utils.toArray('[data-reveal]').forEach(section => {
           gsap.from(section.querySelectorAll('[data-rise]'), {
-            y: 55, rotateX: -12, transformOrigin: 'left bottom',
-            clipPath: 'inset(0 0 100% 0)', duration: 0.95, stagger: 0.08, ease: 'power3.out',
-            scrollTrigger: { trigger: section, start: 'top 90%', once: true },
+            y: 32, rotateX: -8, opacity: 0, transformOrigin: 'left bottom',
+            duration: .8, stagger: .065, ease: 'power3.out',
+            scrollTrigger: { trigger: section, start: 'top 96%', once: true },
           })
         })
-        gsap.from('.thread', { scaleY: 0, ease: 'none', transformOrigin: 'top',
-          scrollTrigger: { trigger: '.timeline', start: 'top 65%', end: 'bottom 65%', scrub: true } })
-        gsap.fromTo('.signature', { yPercent: 40 }, { yPercent: 0, ease: 'none',
-          scrollTrigger: { trigger: 'footer', start: 'top bottom', end: 'bottom bottom', scrub: true } })
+        gsap.from('.connections', { scaleY: .1, ease: 'none', transformOrigin: 'top',
+          scrollTrigger: { trigger: '.toolbox', start: 'top 92%', end: 'top 52%', scrub: true } })
+        const wide = gsap.matchMedia()
+        wide.add('(min-width: 741px)', () => {
+          gsap.utils.toArray('.project').forEach(section => {
+            gsap.fromTo(section.querySelector('.project-link'), { yPercent: 8 }, { yPercent: -8, ease: 'none',
+              scrollTrigger: { trigger: section, start:'top bottom', end:'bottom top', scrub:true } })
+          })
+        })
+        return () => wide.revert()
       })
+      // Native disclosures change the positions of all subsequent sections.
+      const refresh = () => ScrollTrigger.refresh()
+      const disclosures = document.querySelectorAll('.timeline details')
+      disclosures.forEach(el => el.addEventListener('toggle',refresh))
       teardown = () => {
+        disclosures.forEach(el => el.removeEventListener('toggle',refresh))
         animations.revert()
         gsap.ticker.remove(tick)
         scroll.destroy()

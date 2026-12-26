@@ -1,105 +1,41 @@
-import { useEffect, useRef, useState } from 'react'
-import { FiArrowUpRight, FiMail, FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi'
-import { SiReact } from 'react-icons/si'
-import { email, github, linkedin, instagram, roles } from '../data'
-import { Magnetic } from './Motion'
+import { motion, useSpring } from 'framer-motion'
 import { useStill } from './Portfolio'
-import { outline } from './portrait'
-import Stage from './Stage'
 
-const links = [
-  ['GitHub', github, FiGithub],
-  ['LinkedIn', linkedin, FiLinkedin],
-  ['Instagram', instagram, FiInstagram],
-  ['Email', 'mailto:' + email, FiMail],
-]
-
-export function Socials({ footer = false }) {
-  return <div className="socials flex items-center">
-    {links.map(([label, href, Icon]) => (footer || label !== 'Instagram') && (
-      <Magnetic key={label} href={href} aria-label={label} title={label}
-        target={label === 'Email' ? undefined : '_blank'} rel="noreferrer">
-        <Icon aria-hidden="true"/>
-      </Magnetic>
-    ))}
-  </div>
-}
-
-function Role() {
-  const [index, setIndex] = useState(0)
+function Avatar({ onReady }) {
   const still = useStill()
-  useEffect(() => {
-    if (still) return
-    const id = setInterval(() => {
-      if (!document.hidden && window.scrollY < window.innerHeight) {
-        setIndex(i => (i + 1) % roles.length)
-      }
-    }, 5600)
-    return () => clearInterval(id)
-  }, [still])
-  return <div className="role">
-    <span className="sr-only">{roles.join(', ')}</span>
-    <span key={index} aria-hidden="true">{roles[still ? 0 : index]}</span>
-  </div>
-}
-
-function Portrait({onReady, ready}) {
-  const still = useStill()
-  const area = useRef(null)
-  const control = useRef({ turns:0, drag:0, down:null })
-  function release(e) {
-    const c = control.current
-    if (c.down !== null && Math.abs(e.clientX-c.down) < 6 && e.type !== 'pointercancel') c.turns++
-    c.down = null
-    c.drag = 0
+  const x = useSpring(0, { stiffness: 120, damping: 13 })
+  const y = useSpring(0, { stiffness: 120, damping: 13 })
+  function follow(e) {
+    if (still || e.pointerType !== 'mouse') return
+    const box = e.currentTarget.getBoundingClientRect()
+    x.set(17 * ((e.clientX - box.left) / box.width - .5))
+    y.set(-14 * ((e.clientY - box.top) / box.height - .5))
   }
-  return <div className="portrait-scene" ref={area}>
-    <svg aria-hidden="true" width="0" height="0" className="absolute">
-      <defs>
-        <clipPath id="silhouette" clipPathUnits="objectBoundingBox">
-          <path transform="scale(.0009765625)" d={outline} />
-        </clipPath>
-      </defs>
-    </svg>
-    <div className="halo" />
-    {!ready && <div aria-hidden="true" className="orbit-fallback">
-      <span><SiReact /></span><span>&lt;/&gt;</span><span>JS</span>
-    </div>}
-    <div className="photo">
-      <img src="/profile.jpg" alt="Aman Kumar" width="1024" height="1024" fetchPriority="high" />
-    </div>
-    <Stage area={area} onReady={onReady} control={control} still={still} portrait />
-    {!still && ready && <button type="button" className="orbit-control" aria-label="Spin the 3D icons around Aman"
-      onPointerDown={e => {
-        control.current.down = e.clientX
-        e.currentTarget.setPointerCapture(e.pointerId)
-      }}
-      onPointerMove={e => {
-        const c = control.current
-        if (c.down !== null) c.drag = (e.clientX-c.down) * .012
-      }}
-      onPointerCancel={release} onPointerUp={release}
-      onClick={e => { if (e.detail === 0) control.current.turns++ }} />}
-    <div className="availability"><i/>Open to opportunities</div>
-  </div>
+  return <a href="#about" aria-label="About Aman Kumar" className="avatar"
+    onPointerMove={follow} onPointerLeave={() => { x.set(0); y.set(0) }}>
+    <motion.img style={still ? {} : { rotateY: x, rotateX: y }} src="/developer.webp" alt=""
+      width="720" height="947" fetchPriority="high" onLoad={() => onReady(true)} onError={() => onReady(true)} />
+  </a>
 }
 
-export default function Hero({onReady, ready}) {
+export default function Hero({ onReady }) {
   return <section id="hero" aria-label="Introduction">
-    <div className="wrap hero-content">
+    <div className="hero-content">
+      <h1 className="hello">
+        <svg aria-hidden="true" viewBox="0 0 155 100" fill="none" stroke="currentColor" strokeLinecap="round">
+          <path pathLength="1" d="M153 4C111 4 44 30 16 81M10 62Q24 63 5 95Q19 86 34 85" />
+        </svg>
+        Hello! I Am <span>Aman Kumar</span>
+      </h1>
+      <div className="character"><Avatar onReady={onReady} /></div>
       <div className="intro">
-        <div className="hello"><span aria-hidden="true">&gt;</span> Hello, I'm</div>
-        <h1>Aman Kumar</h1>
-        <Role />
-        <p>Crafting beautiful and interactive web experiences. Passionate about responsive design, pixel-perfect UI, and bringing creative ideas to life with clean code.</p>
-        <div className="actions flex items-center">
-          <Magnetic className="pill primary" href="#projects">View Projects <FiArrowUpRight /></Magnetic>
-          <Magnetic className="pill" href="#contact"><FiMail /> Contact Me</Magnetic>
-        </div>
-        <Socials />
-      </div>
-      <div className="portrait">
-        <Portrait ready={ready} onReady={onReady} />
+        <a className="availability" href="#contact">Open to opportunities</a>
+        <p className="headline">Frontend<br/>
+          <span>Developer<svg aria-hidden="true" viewBox="0 0 440 112" preserveAspectRatio="none">
+            <path pathLength="1" d="M437 52C440 93 342 109 213 109C83 109 4 97 3 59C2 10 54 1 221 3C341 4 435 11 437 52Z"/>
+          </svg></span>.
+        </p>
+        <p className="tagline">Crafting beautiful and interactive web experiences. Passionate about responsive design, pixel-perfect UI, and bringing creative ideas to life with clean code.</p>
       </div>
     </div>
   </section>

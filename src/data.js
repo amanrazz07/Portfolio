@@ -5,8 +5,8 @@ export const linkedin = 'https://www.linkedin.com/in/aman-kumar-btech/'
 export const instagram = 'https://www.instagram.com/aman_razz07/'
 
 export const sections = [
-  ['hero', 'Home'], ['about', 'About'], ['projects', 'Projects'],
-  ['experience', 'Experience'], ['contact', 'Contact'],
+  ['hero', 'Home'], ['about', 'About'], ['experience', 'Experience'],
+  ['skills', 'Skills'], ['projects', 'Projects'], ['contact', 'Contact'],
 ]
 
 export const roles = ['Frontend Developer', 'UI/UX Enthusiast', 'Problem Solver', 'Web Designer']
