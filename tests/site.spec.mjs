@@ -10,6 +10,7 @@ test('the previous photo address serves the illustrated avatar', async ({request
 const link = (page, name) => page.getByRole('link',{name,exact:true})
 const button = (page, name) => page.getByRole('button',{name,exact:true})
 const capture = (page, info, file) => page.screenshot({path: info.outputPath(file + '.png')})
+const titles = ['SmartCart','Secure Auth System','AI Phishing Detection','Chess Game','To-Do List','Timetable App']
 
 test('new typography and avatar, mobile navigation and 3D skills', async ({ page },info) => {
   const errors = []
@@ -46,6 +47,18 @@ test('new typography and avatar, mobile navigation and 3D skills', async ({ page
   await button(page,'Secure Auth System project details').click()
   await expect(page.getByRole('dialog')).toContainText('Session Management')
   await button(page,'Close project').click()
+  for (const title of titles.slice(2)) {
+    await button(page,'Next project').click()
+    await expect(button(page,title+' project details')).toBeInViewport({ratio:.95})
+  }
+  await expect(button(page,'Next project')).toBeDisabled()
+  await expect(page.locator('.gallery-controls [role=status]')).toHaveText('6 / 6')
+  await capture(page,info,'phone-timetable')
+  await button(page,'Timetable App project details').click()
+  await expect(page.getByRole('dialog')).toContainText('Schedule Organizer')
+  await button(page,'Close project').click()
+  await button(page,'Previous project').click()
+  await expect(button(page,'To-Do List project details')).toBeInViewport({ratio:.95})
   await page.setViewportSize({width:1440,height:900})
   await link(page,'Skills').click()
   await expect(page.locator('.skills-world canvas')).toBeInViewport({timeout:18000})
@@ -86,10 +99,10 @@ test('original information, project stacks and contact with reduced motion', asy
   }
   await link(page,'Projects').click()
   await expect(page.locator('.gallery')).toBeInViewport()
-  await expect(page.locator('.project-name')).toHaveText(['SmartCart','Secure Auth System'])
-  await expect(page.locator('.archive h4')).toHaveText(['AI Phishing Detection','Chess Game','To-Do List','Timetable App'])
+  await expect(page.locator('.project-name')).toHaveText(titles)
+  await expect(page.getByText('More Projects')).toHaveCount(0)
   await expect(page.locator('.gallery article:first-child .tags span')).toHaveText(['React','Tailwind CSS','Node.js','MongoDB','Express.js'])
-  await expect(page.locator('.gallery article:last-child .tags span')).toHaveText(['Java','MySQL','HTML','CSS','Servlets'])
+  await expect(page.locator('.gallery article:nth-child(2) .tags span')).toHaveText(['Java','MySQL','HTML','CSS','Servlets'])
   await page.waitForTimeout(600)
   await page.screenshot({path:testInfo.outputPath('projects.png')})
   await page.getByRole('button',{name:/SmartCart/}).click()
@@ -115,11 +128,49 @@ test('original information, project stacks and contact with reduced motion', asy
   for (const width of [320,390,700,701,740,768,1024,1280,1920]) {
     await page.setViewportSize({width,height:800})
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-    const overflow = await page.locator('main :is(h1,h2,h3,.headline,.tagline,li,.project-link,.summary,.email,.channels):not(.project:nth-child(2) *)').evaluateAll(
-      els => els.filter(el=>el.getBoundingClientRect().right>innerWidth+1 || el.getBoundingClientRect().left<0).map(el=>el.className))
+    const overflow = await page.locator('main :is(h1,h2,h3,.headline,.tagline,li,.project-link,.summary,.email,.channels)').evaluateAll(
+      els => els.filter(el => {
+        const rect = el.getBoundingClientRect()
+        const card = el.closest('.project')?.getBoundingClientRect()
+        return rect.right > (card?.right ?? innerWidth)+1 || rect.left < (card?.left ?? 0)-1
+      }).map(el=>el.className))
     expect(overflow,'Overflow at '+width).toEqual([])
     if ([320,768,1280,1920].includes(width)) await capture(page,testInfo,String(width))
   }
+})
+
+test('all six projects alternate with artwork and matching details', async ({page},info) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/#projects')
+  const cards = page.locator('.gallery article')
+  await expect(cards).toHaveCount(titles.length)
+  const repos = ['Ai_ML_Trained_Phishing_URL_Detection','Chess-Game','To-Do-List','timetable-app']
+  const stacks = [['JavaScript','Python','ML'],['JavaScript','HTML','CSS'],['HTML','CSS','JavaScript'],['HTML','JavaScript','CSS']]
+  const images = new Set()
+  for (const [i,title] of titles.entries()) {
+    const card = cards.nth(i)
+    await card.evaluate(el => el.scrollIntoView({block:'center'}))
+    await expect(card.locator('.eyebrow')).toHaveText('Featured Project')
+    const img = card.locator('.cover img')
+    await img.evaluate(el => el.decode())
+    images.add(await img.getAttribute('src'))
+    expect((await img.boundingBox()).x < (await card.locator('.project-copy').boundingBox()).x).toBe(i%2===1)
+    if (i<2) continue
+    const url = 'https://github.com/amanrazz07/'+repos[i-2]
+    await expect(card.locator('.tags span')).toHaveText(stacks[i-2])
+    await expect(link(page,'View '+title+' on GitHub')).toHaveAttribute('href',url)
+    await capture(page,info,'project-'+(i+1))
+    await card.getByRole('button',{name:'View details'}).click()
+    const modal = page.getByRole('dialog',{name:title})
+    await expect(modal).toBeVisible()
+    await expect(modal.locator('img')).toHaveAttribute('src',await img.getAttribute('src'))
+    await expect(modal.locator('p')).toHaveText(await card.locator('.summary').innerText())
+    await expect(modal.locator('a')).toHaveAttribute('href',url)
+    await page.keyboard.press('Escape')
+    await expect(modal).toHaveCount(0)
+  }
+  expect(images.size).toBe(6)
+  await expect(link(page,'View all on GitHub')).toHaveAttribute('href','https://github.com/amanrazz07?tab=repositories')
 })
 
 test('keyboard, reduced motion control and fallback without WebGL', async ({page},info) => {

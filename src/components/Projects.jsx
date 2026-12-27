@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { FiArrowLeft, FiArrowRight, FiMousePointer, FiArrowUpRight, FiGithub, FiX, FiShield, FiCheckSquare, FiCalendar, FiCheck } from 'react-icons/fi'
-import { FaChessKnight } from 'react-icons/fa'
-import { projects, otherProjects, github } from '../data'
+import { FiArrowLeft, FiArrowRight, FiMousePointer, FiArrowUpRight, FiGithub, FiX, FiCheck } from 'react-icons/fi'
+import { projects, github } from '../data'
 import { useStill } from './Portfolio'
 import { Magnetic } from './Motion'
 
@@ -57,14 +56,18 @@ function Cover({ project, index, open }) {
 }
 
 
-function ProjectInfo({ project, dialog }) {
-  return <dialog ref={dialog} aria-labelledby="detail-title" data-lenis-prevent
+function ProjectInfo({ project, onClose }) {
+  const dialog = useRef(null)
+  useEffect(() => {
+    dialog.current.showModal()
+  }, [])
+  return <dialog ref={dialog} aria-labelledby="detail-title" data-lenis-prevent onClose={onClose}
     onClick={e => { if (e.target === dialog.current) dialog.current.close() }}>
-    {project && <div>
+    <div>
       <button className="round close" aria-label="Close project" onClick={() => dialog.current.close()}><FiX /></button>
       <img src={project.image} alt="" width="832" height="466" />
       <div className="details">
-        <div className="eyebrow">{project.role} / {project.status}</div>
+        <div className="eyebrow">{[project.role,project.status].filter(Boolean).join(' / ') || 'Featured Project'}</div>
         <h3 id="detail-title">{project.title}</h3>
         <h4>{project.subtitle}</h4>
         <p>{project.description}</p>
@@ -72,16 +75,14 @@ function ProjectInfo({ project, dialog }) {
         <div className="tags">{project.tech.map(name => <span key={name}>{name}</span>)}</div>
         {project.github && <a className="text-link" target="_blank" rel="noreferrer" href={project.github}><FiGithub /> Source Code <FiArrowUpRight /></a>}
       </div>
-    </div>}
+    </div>
   </dialog>
 }
 
-const icons = [FiShield, FaChessKnight, FiCheckSquare, FiCalendar]
-
 export default function Projects() {
-  const dialog = useRef(null)
   const gallery = useRef(null)
   const [current, setCurrent] = useState(0)
+  const [project, setProject] = useState(null)
   const still = useStill()
   function show(index, focus = false) {
     const item = gallery.current.children[index]
@@ -93,17 +94,13 @@ export default function Projects() {
       item.scrollIntoView({block:'center',behavior:still ? 'instant' : 'smooth'})
     }
   }
-  const [project,setProject] = useState(null)
-  function open(p) {
-    setProject(p)
-    dialog.current.showModal()
-  }
   return <section id="projects" className="chapter" aria-label="Projects">
     <div className="wrap">
       <h2 className="sr-only">What I've Built</h2>
       <div className="gallery-controls">
         Projects
         <div>
+          <span role="status" aria-label="Project position">{current+1} / {projects.length}</span>
           <button className="round" aria-label="Previous project" disabled={current===0}
             onClick={() => show(current-1)}><FiArrowLeft /></button>
           <button className="round" aria-label="Next project" disabled={current===projects.length-1}
@@ -118,25 +115,12 @@ export default function Projects() {
           e.preventDefault()
           show([...gallery.current.children].indexOf(e.target.closest('article'))+direction,true)
         }}>
-        {projects.map((p,i) => <Cover key={p.title} project={p} index={i} open={open} />)}
-      </div>
-      <div className="archive" data-reveal>
-        <h3 data-rise>More Projects</h3>
-        {otherProjects.map((p,i) => {
-          const Icon = icons[i]
-          return <a data-rise key={p.title} href={p.github} target="_blank" rel="noreferrer">
-            <Icon aria-hidden="true" />
-            <div><h4>{p.title}</h4><span>{p.subtitle}</span></div>
-            <p>{p.description}</p>
-            <div className="tools-used">{p.tech.join(' · ')}</div>
-            <FiArrowUpRight aria-label="View Code" />
-          </a>
-        })}
+        {projects.map((p,i) => <Cover key={p.title} project={p} index={i} open={setProject} />)}
       </div>
       <Magnetic className="text-link" href={github+'?tab=repositories'} target="_blank" rel="noreferrer">
         <FiGithub/> View all on GitHub <FiArrowUpRight/>
       </Magnetic>
     </div>
-    <ProjectInfo project={project} dialog={dialog} />
+    {project && <ProjectInfo project={project} onClose={() => setProject(null)} />}
   </section>
 }
